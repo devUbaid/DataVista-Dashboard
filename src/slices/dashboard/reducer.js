@@ -18,6 +18,9 @@ const dashboardSlice = createSlice({
       const { key, value } = action.payload;
       state.filters[key] = value;
     },
+    setFilters: (state, action) => {
+      state.filters = action.payload;
+    },
     addFilterValue: (state, action) => {
       const { key, value } = action.payload;
       const current = state.filters[key] || [];
@@ -52,5 +55,6 @@ const dashboardSlice = createSlice({
   },
 });
 
-export const { setFilter, addFilterValue, resetFilters } = dashboardSlice.actions;
+export const { setFilter, setFilters, addFilterValue, resetFilters } =
+  dashboardSlice.actions;
 export default dashboardSlice.reducer;

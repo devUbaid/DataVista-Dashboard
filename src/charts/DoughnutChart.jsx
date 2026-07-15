@@ -6,10 +6,11 @@ import { axisColors } from "./theme";
 /**
  * Doughnut distribution chart.
  */
-export default function DoughnutChart({ rows, theme }) {
+export default function DoughnutChart({ rows, theme, onSelect }) {
   const { card, text } = axisColors();
+  const labels = rows.map((r) => r.name);
   const data = {
-    labels: rows.map((r) => r.name),
+    labels,
     datasets: [
       {
         data: rows.map((r) => r.count),
@@ -25,6 +26,12 @@ export default function DoughnutChart({ rows, theme }) {
     responsive: true,
     maintainAspectRatio: false,
     cutout: "62%",
+    onClick: (_evt, elements) => {
+      if (onSelect && elements.length) onSelect(labels[elements[0].index]);
+    },
+    onHover: (evt, elements) => {
+      if (evt.native) evt.native.target.style.cursor = elements.length ? "pointer" : "default";
+    },
     plugins: {
       legend: { position: "right", labels: { padding: 12, color: text } },
       tooltip: {

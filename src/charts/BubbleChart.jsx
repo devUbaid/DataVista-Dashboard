@@ -5,9 +5,11 @@ import { axisColors, PALETTE } from "./theme";
 /**
  * D3 bubble chart.
  */
-export default function BubbleChart({ points = [], theme }) {
+export default function BubbleChart({ points = [], theme, onSelect }) {
   const wrapRef = useRef(null);
   const tipRef = useRef(null);
+  const onSelectRef = useRef(onSelect);
+  onSelectRef.current = onSelect;
 
   useEffect(() => {
     const wrap = wrapRef.current;
@@ -174,6 +176,9 @@ export default function BubbleChart({ points = [], theme }) {
             .attr("stroke-width", 0.6);
           tip.style("opacity", 0);
         })
+        .on("click", (_event, d) => {
+          if (onSelectRef.current && d.sector) onSelectRef.current(d.sector);
+        })
         .transition()
         .duration(500)
         .delay((_, i) => Math.min(i * 0.6, 300))
@@ -181,9 +186,18 @@ export default function BubbleChart({ points = [], theme }) {
     };
 
     draw();
-    const ro = new ResizeObserver(draw);
+    // Debounce resize so a container-width transition doesn't re-run the
+    // (expensive) force layout on every animation frame.
+    let t;
+    const ro = new ResizeObserver(() => {
+      clearTimeout(t);
+      t = setTimeout(draw, 120);
+    });
     ro.observe(wrap);
-    return () => ro.disconnect();
+    return () => {
+      clearTimeout(t);
+      ro.disconnect();
+    };
   }, [points]);
 
   // Theme change

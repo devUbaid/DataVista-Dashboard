@@ -1,3 +1,5 @@
+import { useEffect, useRef } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import Hero from "@/components/Hero";
 import KpiCards from "@/components/KpiCards";
 import ChartCard from "@/components/ChartCard";
@@ -7,20 +9,43 @@ import DataTable from "@/components/DataTable";
 import BubbleChart from "@/charts/BubbleChart";
 import DoughnutChart from "@/charts/DoughnutChart";
 import RadialBarChart from "@/charts/RadialBarChart";
+import WorldMap from "@/charts/WorldMap";
 import { useDashboardData } from "@/hooks/useDashboardData";
-import { useAppSelector } from "@/hooks/redux";
+import { useCrossFilter } from "@/hooks/useCrossFilter";
+import { useAppDispatch, useAppSelector } from "@/hooks/redux";
+import { setFilters } from "@/slices";
+import { filtersToSearchParams, searchParamsToFilters } from "@/lib/utils";
 
 const has = (arr) => Array.isArray(arr) && arr.length > 0;
 
 export default function Dashboard() {
   const { stats, loading, error } = useDashboardData();
+  const dispatch = useAppDispatch();
   const theme = useAppSelector((s) => s.ui.theme);
+  const filters = useAppSelector((s) => s.dashboard.filters);
+  const applyFilter = useCrossFilter();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // Filters are initially set from the URL.
+  useEffect(() => {
+    dispatch(setFilters(searchParamsToFilters(searchParams)));
+  }, []);
+
+  // Filters are synced to the URL.
+  const firstSync = useRef(true);
+  useEffect(() => {
+    if (firstSync.current) {
+      firstSync.current = false;
+      return;
+    }
+    setSearchParams(filtersToSearchParams(filters), { replace: true });
+  }, [filters]);
 
   return (
     <>
       <div className="topbar">
         <div className="topbar-head">
-          <h1>Visualization Dashboard</h1>
+          <h1>Analytics Dashboard</h1>
           <div className="badge-count">
             {stats ? `${stats.kpis.totalRecords.toLocaleString()} records` : "…"}
           </div>
@@ -53,7 +78,11 @@ export default function Dashboard() {
           tall
           hasData={has(stats?.intensityVsLikelihood)}
         >
-          <BubbleChart points={stats?.intensityVsLikelihood || []} theme={theme} />
+          <BubbleChart
+            points={stats?.intensityVsLikelihood || []}
+            theme={theme}
+            onSelect={(v) => applyFilter("sector", v)}
+          />
         </ChartCard>
 
         <ChartCard
@@ -64,7 +93,27 @@ export default function Dashboard() {
           tall
           hasData={has(stats?.byRegion)}
         >
-          <RadialBarChart rows={stats?.byRegion || []} theme={theme} />
+          <RadialBarChart
+            rows={stats?.byRegion || []}
+            theme={theme}
+            onSelect={(v) => applyFilter("region", v)}
+          />
+        </ChartCard>
+
+        <ChartCard
+          title="Records by Country"
+          hint="click a country to filter"
+          lib="d3"
+          span="col-12"
+          tall
+          boxClass="map-box"
+          hasData={has(stats?.byCountryMap)}
+        >
+          <WorldMap
+            rows={stats?.byCountryMap || []}
+            theme={theme}
+            onSelect={(v) => applyFilter("country", v)}
+          />
         </ChartCard>
 
         <TrendYearCard rows={stats?.byYear || []} span="col-8" theme={theme} />
@@ -75,7 +124,11 @@ export default function Dashboard() {
           span="col-4"
           hasData={has(stats?.byPestle)}
         >
-          <DoughnutChart rows={stats?.byPestle || []} theme={theme} />
+          <DoughnutChart
+            rows={stats?.byPestle || []}
+            theme={theme}
+            onSelect={(v) => applyFilter("pestle", v)}
+          />
         </ChartCard>
 
         <RankingBarCard
@@ -86,6 +139,8 @@ export default function Dashboard() {
           color="#7367f0"
           theme={theme}
           defaultMetric="avgIntensity"
+          filterKey="sector"
+          onSelect={applyFilter}
         />
 
         <RankingBarCard
@@ -96,6 +151,8 @@ export default function Dashboard() {
           color="multi"
           theme={theme}
           defaultMetric="count"
+          filterKey="topic"
+          onSelect={applyFilter}
         />
 
         <RankingBarCard
@@ -105,6 +162,8 @@ export default function Dashboard() {
           color="#28c76f"
           theme={theme}
           defaultMetric="count"
+          filterKey="country"
+          onSelect={applyFilter}
         />
 
         <RankingBarCard
@@ -114,13 +173,25 @@ export default function Dashboard() {
           color="#00cfe8"
           theme={theme}
           defaultMetric="count"
+          filterKey="source"
+          onSelect={applyFilter}
         />
 
         <div className="card col-12">
-          <div className="card-head">
-            <h3>Records Explorer</h3>
+          <div className="card-head card-head--split">
+            <div>
+              <h3>Records Explorer</h3>
+              <p className="card-sub">Showing top 10 records</p>
+            </div>
+            <Link to="/records" className="view-more">
+              View more
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12" />
+                <polyline points="12 5 19 12 12 19" />
+              </svg>
+            </Link>
           </div>
-          <DataTable />
+          <DataTable preview pageSize={10} />
         </div>
       </div>
 

@@ -101,8 +101,138 @@ a {
 /* ---------- App shell ---------------------------------------------------- */
 
 .app {
-  display: flex;
   min-height: 100vh;
+}
+
+/* ---------- Left navigation rail ---------------------------------------- */
+
+.nav-rail {
+  position: fixed;
+  left: 0;
+  top: 0;
+  height: 100vh;
+  width: 68px;
+  background: var(--card);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 14px 12px;
+  gap: 4px;
+  z-index: 40;
+  overflow: hidden;
+  transition: width 0.22s ease;
+}
+.nav-rail.expanded {
+  width: 224px;
+  align-items: stretch;
+}
+.nav-rail-head {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 16px;
+  min-height: 38px;
+}
+.nav-rail-logo {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(115, 103, 240, 0.4);
+}
+.nav-rail-brand {
+  font-weight: 800;
+  font-size: 17px;
+  color: var(--text-strong);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  display: none;
+}
+.nav-rail.expanded .nav-rail-brand {
+  display: inline;
+}
+.nav-rail-items {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  width: 100%;
+}
+.nav-rail-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 44px;
+  padding: 0;
+  justify-content: center;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  border-radius: 12px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s, color 0.15s;
+}
+.nav-rail.expanded .nav-rail-btn {
+  justify-content: flex-start;
+  padding: 0 12px;
+}
+.nav-rail-btn:hover {
+  background: var(--bg);
+  color: var(--text);
+}
+.nav-rail-btn.active {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.nav-rail-ico {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.nav-rail-label {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  display: none;
+}
+.nav-rail.expanded .nav-rail-label {
+  display: inline;
+}
+.nav-rail-foot {
+  margin-top: auto;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+/* Expanded: Settings on the left, collapse chevron pinned to the right. */
+.nav-rail.expanded .nav-rail-foot {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+.nav-rail.expanded .nav-rail-foot .nav-rail-btn {
+  flex: 1;
+}
+.nav-rail.expanded .nav-rail-collapse {
+  flex: 0 0 40px;
+  width: 40px;
+  padding: 0;
+  justify-content: center;
+}
+.nav-rail-collapse .nav-rail-ico {
+  transition: transform 0.2s ease;
+}
+.nav-rail:not(.expanded) .nav-rail-collapse .nav-rail-ico {
+  transform: rotate(180deg);
 }
 
 .sidebar {
@@ -132,9 +262,13 @@ a {
 }
 
 .main {
-  flex: 1;
+  margin-left: 68px;
   padding: 22px 26px 40px;
   min-width: 0;
+  transition: margin-left 0.22s ease;
+}
+.app.rail-expanded .main {
+  margin-left: 224px;
 }
 
 /* ---------- Brand / header ----------------------------------------------- */
@@ -483,6 +617,275 @@ a {
   background: var(--success);
   border-radius: 50%;
   border: 2px solid var(--card);
+}
+
+/* Brand in the navbar (moved from the old sidebar) */
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.nav-logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 12px rgba(115, 103, 240, 0.4);
+}
+.nav-name {
+  font-weight: 800;
+  font-size: 17px;
+  color: var(--text-strong);
+  letter-spacing: -0.02em;
+}
+
+/* ---------- Top filter bar ---------------------------------------------- */
+
+.filterbar {
+  position: relative;
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 12px 14px;
+  margin-bottom: 20px;
+}
+.filterbar-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.filterbar-pills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+/* The "Filters" disclosure toggle is desktop-hidden; shown on mobile. */
+.filterbar-toggle {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 12px;
+  border-radius: 20px;
+  cursor: pointer;
+}
+.filterbar-toggle .fpill-caret {
+  color: var(--text-muted);
+  transition: transform 0.18s;
+}
+.filterbar-toggle.open .fpill-caret {
+  transform: rotate(180deg);
+}
+.filterbar-icon {
+  color: var(--text-muted);
+  display: grid;
+  place-items: center;
+  padding-right: 2px;
+}
+.filterbar-clear {
+  margin-left: auto;
+  border: none;
+  background: none;
+  color: var(--danger);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 6px 8px;
+  border-radius: 8px;
+}
+.filterbar-clear:hover {
+  background: rgba(234, 84, 85, 0.12);
+}
+
+/* Filter pill (dropdown trigger) */
+.fpill {
+  position: relative;
+}
+.fpill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 11px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+.fpill-btn:hover:not(:disabled) {
+  border-color: var(--primary);
+}
+.fpill-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.fpill-btn.active {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.fpill-btn.open {
+  box-shadow: 0 0 0 3px var(--primary-soft);
+  border-color: var(--primary);
+}
+.fpill-count {
+  background: var(--primary);
+  color: #fff;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  display: grid;
+  place-items: center;
+}
+.fpill-caret {
+  color: var(--text-muted);
+  transition: transform 0.18s;
+}
+.fpill-btn.open .fpill-caret {
+  transform: rotate(180deg);
+}
+.fpill-btn.active .fpill-caret {
+  color: var(--primary);
+}
+.fpill-menu {
+  position: absolute;
+  z-index: 45;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 220px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-hover);
+  padding: 8px;
+}
+.fpill-menu--wide {
+  min-width: 280px;
+}
+.fpill-search {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 9px;
+  font-size: 12.5px;
+  font-family: inherit;
+  outline: none;
+  margin-bottom: 6px;
+  background: var(--bg);
+  color: var(--text);
+}
+.fpill-search:focus {
+  border-color: var(--primary);
+}
+.fpill-list {
+  max-height: 240px;
+  overflow-y: auto;
+}
+.fpill-list::-webkit-scrollbar {
+  width: 6px;
+}
+.fpill-list::-webkit-scrollbar-thumb {
+  background: #d8d5e6;
+  border-radius: 4px;
+}
+.fpill-opt {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.fpill-opt:hover {
+  background: var(--bg);
+}
+.fpill-opt input {
+  accent-color: var(--primary);
+  width: 15px;
+  height: 15px;
+}
+.fpill-none {
+  padding: 10px;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  text-align: center;
+}
+.fpill-clear {
+  width: 100%;
+  margin-top: 6px;
+  border: none;
+  background: var(--bg);
+  color: var(--primary);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 7px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.fpill-clear:hover {
+  background: var(--primary-soft);
+}
+
+/* Active filter chips */
+.filterbar-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.fchip {
+  display: inline-flex;
+  align-items: center;
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-radius: 20px;
+  padding: 4px 6px 4px 11px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.fchip-key {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.fchip button {
+  margin-left: 6px;
+  width: 17px;
+  height: 17px;
+  border: none;
+  background: rgba(115, 103, 240, 0.18);
+  color: var(--primary);
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+}
+.fchip button:hover {
+  background: var(--primary);
+  color: #fff;
 }
 @media (max-width: 600px) {
   .nav-search kbd {
@@ -975,6 +1378,145 @@ a {
 .card-head h3 {
   font-size: 15px;
 }
+/* Split header: title block on the left, an action (e.g. "View more") right. */
+.card-head--split {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.card-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+.view-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding: 7px 13px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.view-more:hover {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* ---------- Records page: dedicated filter panel ------------------------ */
+.rfilter {
+  position: relative;
+}
+.rfilter-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 9px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.rfilter-toggle:hover,
+.rfilter-toggle.open {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+.rfilter-toggle .fpill-caret {
+  transition: transform 0.2s;
+}
+.rfilter-toggle.open .fpill-caret {
+  transform: rotate(180deg);
+}
+/* Floating filter panel (portal message-logs style) */
+.rfilter-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 40;
+  width: 560px;
+  max-width: calc(100vw - 88px);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 16px 44px rgba(20, 18, 33, 0.16);
+  padding: 16px;
+  animation: fadeIn 0.15s ease;
+}
+.rfilter-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-strong);
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.rfilter-panel-head .rfilter-clear {
+  margin-left: auto;
+}
+.rfilter-clear {
+  border: none;
+  background: none;
+  color: var(--danger);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+.rfilter-clear:hover {
+  text-decoration: underline;
+}
+.rfilter-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.rfilter-fields .fpill {
+  width: 100%;
+}
+.rfilter-fields .fpill-btn {
+  width: 100%;
+  justify-content: space-between;
+}
+/* Right-column popovers open leftward so they stay inside the panel. */
+.rfilter-fields .fpill:nth-child(even) .fpill-menu {
+  left: auto;
+  right: 0;
+}
+.rfilter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+@media (max-width: 560px) {
+  .rfilter-panel {
+    width: calc(100vw - 88px);
+    padding: 14px;
+  }
+}
 /* Row 1: title (left) + library tag (right) */
 .card-head-top {
   display: flex;
@@ -990,6 +1532,60 @@ a {
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 10px;
+}
+.card-head-tags {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.chart-dl {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.chart-dl:hover {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+/* Data-table toolbar + CSV export button */
+.dt-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.dt-export {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 7px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+.dt-export:hover:not(:disabled) {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+.dt-export:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 /* Segmented toggle (Vuexy-style) */
@@ -1180,22 +1776,22 @@ a {
 }
 table.data {
   width: 100%;
-  min-width: 760px; /* scroll horizontally on mobile instead of crushing columns */
+  min-width: 820px; /* scroll horizontally on mobile instead of crushing columns */
   border-collapse: collapse;
-  font-size: 12.5px;
+  font-size: 14px;
 }
 table.data th,
 table.data td {
   text-align: left;
-  padding: 9px 10px;
+  padding: 12px 12px;
   border-bottom: 1px solid var(--border);
   white-space: nowrap;
 }
 table.data th {
   color: var(--text-muted);
   text-transform: uppercase;
-  font-size: 10.5px;
-  letter-spacing: 0.05em;
+  font-size: 12px;
+  letter-spacing: 0.04em;
 }
 table.data td.wrap {
   white-space: normal;
@@ -1215,8 +1811,8 @@ table.data tr:hover td {
 .pill {
   background: var(--bg);
   border-radius: 6px;
-  padding: 2px 8px;
-  font-size: 11px;
+  padding: 3px 9px;
+  font-size: 12.5px;
   font-weight: 600;
   color: var(--text-strong);
 }
@@ -1473,12 +2069,87 @@ table.data tr:hover td {
 
 @media (max-width: 560px) {
   .nav-icon--optional { display: none; }
+  .nav-name { display: none; }
   .navbar { gap: 8px; }
   .nav-actions { gap: 2px; }
   .nav-search { padding: 8px 10px; }
+  .nav-rail,
+  .nav-rail.expanded { width: 56px; align-items: center; padding: 14px 8px; }
+  .nav-rail .nav-rail-brand,
+  .nav-rail .nav-rail-label { display: none !important; }
+  .nav-rail .nav-rail-btn { justify-content: center; padding: 0; width: 40px; }
+  .nav-rail-head { justify-content: center; }
+  .nav-rail-collapse { display: none; }
+  .nav-rail-logo { width: 34px; height: 34px; }
+  .main,
+  .app.rail-expanded .main { margin-left: 56px; }
+
+  /* Filter bar: collapse the pills behind a "Filters" toggle on mobile,
+     then show them 2-per-row when expanded. */
+  .filterbar-icon { display: none; }
+  .filterbar-toggle { display: inline-flex; }
+  .filterbar-pills { display: none; width: 100%; }
+  /* Float the expanded pills as an overlay panel so the dashboard doesn't
+     get pushed down when the filters open. */
+  .filterbar-pills.open {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    position: absolute;
+    top: 100%;
+    left: 10px;
+    right: 10px;
+    margin-top: 6px;
+    padding: 12px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: var(--shadow-hover);
+    z-index: 35;
+  }
+  .filterbar-pills .fpill-btn {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .filterbar-pills .fpill-menu {
+    min-width: 200px;
+    max-width: calc(100vw - 28px);
+  }
+  /* Right-column pills open their popover toward the left so it stays on-screen */
+  .filterbar-pills.open .fpill:nth-child(even) .fpill-menu {
+    left: auto;
+    right: 0;
+  }
   .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
-  .topbar h1 { font-size: 19px; }
+  /* Bigger title (matches the hero heading); badge stays top-right on the same
+     row, wrapping below-right only if the screen is too narrow to fit both. */
+  .topbar-head {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 10px;
+  }
+  /* Title scales with the viewport so it stays big yet always leaves room for
+     the badge on the SAME row (never wraps to a second line). */
+  .topbar h1 {
+    font-size: clamp(17px, 5vw, 22px);
+    font-weight: 800;
+    white-space: nowrap;
+    min-width: 0;
+  }
+  .topbar-head .badge-count {
+    margin-left: auto;
+    font-size: 11px;
+    padding: 5px 10px;
+  }
   .hero { padding: 22px 20px; }
+
+  /* World map: shrink the fixed 360px "tall" box so the ~2:1 map isn't lost in
+     a big empty band. Keep a plain height (not aspect-ratio, which widened the
+     box past the card and made the map spill out) and clip any stray pixels. */
+  .chart-box.map-box {
+    height: 210px;
+    overflow: hidden;
+  }
 
   /* Pagination: stack + centre so the pager never overflows the card */
   .dt-footer {

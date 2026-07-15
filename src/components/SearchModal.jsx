@@ -1,8 +1,11 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { useLocation, useSearchParams } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "@/hooks/redux";
+import { useCrossFilter } from "@/hooks/useCrossFilter";
 import { getData } from "@/helpers/apiroute_helper";
 import { FILTER_LABELS } from "@/lib/constants";
-import { addFilterValue, closeSearch, setFilter, showToast } from "@/slices";
+import { filtersToSearchParams, searchParamsToFilters } from "@/lib/utils";
+import { closeSearch, setFilter, showToast } from "@/slices";
 
 /**
  * Command-palette filter groups.
@@ -41,7 +44,12 @@ export default function SearchModal() {
   const dispatch = useAppDispatch();
   const open = useAppSelector((s) => s.ui.searchOpen);
   const options = useAppSelector((s) => s.dashboard.options);
-  const filters = useAppSelector((s) => s.dashboard.filters);
+
+  // The search query is stored in the URL search params
+  const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const onRecords = location.pathname.startsWith("/records");
+  const crossFilter = useCrossFilter();
 
   const [query, setQuery] = useState("");
   const [insights, setInsights] = useState([]);
@@ -114,20 +122,38 @@ export default function SearchModal() {
 
   const applyFilter = (key, value) => {
     const label = FILTER_LABELS[key] || key;
-    const exists = (filters[key] || []).map(String).includes(String(value));
-    dispatch(addFilterValue({ key, value }));
-    dispatch(
-      showToast({
-        message: exists
-          ? `“${value}” is already in ${label}`
-          : `Added “${value}” to ${label}`,
-        type: exists ? "info" : "success",
-      })
-    );
+    if (onRecords) {
+      const current = searchParamsToFilters(searchParams);
+      const arr = current[key] || [];
+      const exists = arr.map(String).includes(String(value));
+      if (!exists) {
+        setSearchParams(
+          filtersToSearchParams({ ...current, [key]: [...arr, value] }),
+          { replace: true }
+        );
+      }
+      dispatch(
+        showToast({
+          message: exists
+            ? `“${value}” is already in ${label}`
+            : `Added “${value}” to ${label}`,
+          type: exists ? "info" : "success",
+        })
+      );
+      return;
+    }
+    crossFilter(key, value);
   };
 
   const runSearch = (q) => {
-    dispatch(setFilter({ key: "q", value: q }));
+    if (onRecords) {
+      const current = searchParamsToFilters(searchParams);
+      setSearchParams(filtersToSearchParams({ ...current, q }), {
+        replace: true,
+      });
+    } else {
+      dispatch(setFilter({ key: "q", value: q }));
+    }
     dispatch(showToast({ message: `Searching “${q}”`, type: "success" }));
   };
 

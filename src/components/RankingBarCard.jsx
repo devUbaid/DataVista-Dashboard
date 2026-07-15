@@ -20,6 +20,8 @@ export default function RankingBarCard({
   color = "#7367f0",
   theme,
   defaultMetric = "count",
+  filterKey,
+  onSelect,
 }) {
   const [metric, setMetric] = useState(defaultMetric);
   const measure = MEASURES.find((m) => m.key === metric) || MEASURES[0];
@@ -32,6 +34,7 @@ export default function RankingBarCard({
       lib="chartjs"
       span={span}
       hasData={rows.length > 0}
+      hint={filterKey ? "click a bar to filter" : undefined}
       control={
         <SegmentToggle options={MEASURES} value={metric} onChange={setMetric} />
       }
@@ -43,6 +46,9 @@ export default function RankingBarCard({
         horizontal={horizontal}
         color={color}
         theme={theme}
+        onSelect={
+          filterKey && onSelect ? (value) => onSelect(filterKey, value) : undefined
+        }
       />
     </ChartCard>
   );

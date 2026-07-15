@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useAppDispatch, useAppSelector } from "@/hooks/redux";
-import { openSearch, openSidebar, toggleTheme } from "@/slices";
+import { openSearch, toggleTheme } from "@/slices";
 
 /**
- * Top navbar — contains navigation controls.
+ * Top navbar — search, theme, avatar.
  */
 export default function Navbar() {
   const dispatch = useAppDispatch();
@@ -13,17 +13,9 @@ export default function Navbar() {
 
   return (
     <div className="navbar">
-      <button
-        className="nav-hamburger"
-        onClick={() => dispatch(openSidebar())}
-        aria-label="Open filters"
-      >
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-          <line x1="3" y1="6" x2="21" y2="6" />
-          <line x1="3" y1="12" x2="21" y2="12" />
-          <line x1="3" y1="18" x2="21" y2="18" />
-        </svg>
-      </button>
+      <div className="nav-brand">
+        <span className="nav-name">DataVista</span>
+      </div>
 
       <button
         className="nav-search"

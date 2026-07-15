@@ -5,9 +5,11 @@ import { axisColors, PALETTE } from "./theme";
 /**
  * D3 radial (circular) bar chart.
  */
-export default function RadialBarChart({ rows = [], theme }) {
+export default function RadialBarChart({ rows = [], theme, onSelect }) {
   const wrapRef = useRef(null);
   const tipRef = useRef(null);
+  const onSelectRef = useRef(onSelect);
+  onSelectRef.current = onSelect;
 
   useEffect(() => {
     const wrap = wrapRef.current;
@@ -83,6 +85,9 @@ export default function RadialBarChart({ rows = [], theme }) {
           d3.select(this).attr("fill-opacity", 0.85);
           tip.style("opacity", 0);
         })
+        .on("click", (_event, d) => {
+          if (onSelectRef.current) onSelectRef.current(d.name);
+        })
         .transition()
         .duration(700)
         .attrTween("d", function (d) {
@@ -116,9 +121,16 @@ export default function RadialBarChart({ rows = [], theme }) {
     };
 
     draw();
-    const ro = new ResizeObserver(draw);
+    let t;
+    const ro = new ResizeObserver(() => {
+      clearTimeout(t);
+      t = setTimeout(draw, 120);
+    });
     ro.observe(wrap);
-    return () => ro.disconnect();
+    return () => {
+      clearTimeout(t);
+      ro.disconnect();
+    };
   }, [rows]);
 
   // Theme change: recolour the ring labels only (no re-animation).

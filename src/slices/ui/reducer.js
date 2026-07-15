@@ -4,9 +4,12 @@ const initialState = {
   theme:
     (typeof localStorage !== "undefined" && localStorage.getItem("theme")) ||
     "light",
+  // Left nav rail expanded/collapsed (persisted, like the theme).
+  railExpanded:
+    typeof localStorage !== "undefined" &&
+    localStorage.getItem("railExpanded") === "1",
   searchOpen: false,
-  sidebarOpen: false,
-  toast: null, 
+  toast: null,
 };
 
 const uiSlice = createSlice({
@@ -16,17 +19,14 @@ const uiSlice = createSlice({
     setTheme: (state, action) => {
       state.theme = action.payload;
     },
+    setRail: (state, action) => {
+      state.railExpanded = action.payload;
+    },
     openSearch: (state) => {
       state.searchOpen = true;
     },
     closeSearch: (state) => {
       state.searchOpen = false;
-    },
-    openSidebar: (state) => {
-      state.sidebarOpen = true;
-    },
-    closeSidebar: (state) => {
-      state.sidebarOpen = false;
     },
     showToast: (state, action) => {
       const { message, type = "success" } = action.payload;
@@ -40,10 +40,9 @@ const uiSlice = createSlice({
 
 export const {
   setTheme,
+  setRail,
   openSearch,
   closeSearch,
-  openSidebar,
-  closeSidebar,
   showToast,
   hideToast,
 } = uiSlice.actions;

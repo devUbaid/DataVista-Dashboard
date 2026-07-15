@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useAppSelector } from "@/hooks/redux";
 import { getData } from "@/helpers/apiroute_helper";
 import { toApiFilters } from "@/lib/utils";
+import { recordsToCsv, downloadFile } from "@/lib/export";
 
 // Feature icons.
 const svgProps = {
@@ -56,13 +57,15 @@ function getPageItems(current, total) {
  * Paginated table of the raw filtered records, read straight from /api/data.
  * Reads the active filters from the store and re-fetches when they change.
  */
-export default function DataTable() {
-  const filtersState = useAppSelector((s) => s.dashboard.filters);
-  const filters = useMemo(() => toApiFilters(filtersState), [filtersState]);
+export default function DataTable({ pageSize = 10, preview = false, filters: filtersProp, onTotal, toolbarLeft }) {
+  const reduxFilters = useAppSelector((s) => s.dashboard.filters);
+  const filtersState = filtersProp ?? reduxFilters;
+  const filtersKey = JSON.stringify(filtersState);
+  const filters = useMemo(() => toApiFilters(filtersState), [filtersKey]);
 
   const [state, setState] = useState({ records: [], total: 0 });
   const [page, setPage] = useState(1);
-  const limit = 10;
+  const limit = pageSize;
 
   useEffect(() => {
     setPage(1);
@@ -71,20 +74,50 @@ export default function DataTable() {
   useEffect(() => {
     let alive = true;
     getData(filters, page, limit).then((res) => {
-      if (alive) setState(res);
+      if (alive) {
+        setState(res);
+        onTotal?.(res.total);
+      }
     });
     return () => {
       alive = false;
     };
   }, [filters, page]);
 
+  const [exporting, setExporting] = useState(false);
+
   const totalPages = Math.max(1, Math.ceil(state.total / limit));
   const from = state.total === 0 ? 0 : (page - 1) * limit + 1;
   const to = Math.min(page * limit, state.total);
   const pageItems = getPageItems(page, totalPages);
 
+  // Export ALL currently-filtered records (not just the visible page) to CSV.
+  const handleExport = async () => {
+    setExporting(true);
+    try {
+      const res = await getData(filters, 1, 0); // limit=0 => all matches
+      downloadFile("datavista-records.csv", recordsToCsv(res.records || []));
+    } finally {
+      setExporting(false);
+    }
+  };
+
   return (
     <div>
+      {!preview && (
+        <div className="dt-toolbar">
+          <div className="dt-toolbar-left">{toolbarLeft}</div>
+          <button className="dt-export" onClick={handleExport} disabled={exporting}>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            {exporting ? "Exporting…" : "Export CSV"}
+          </button>
+        </div>
+      )}
+
       <div className="table-wrap">
         <table className="data">
           <thead>
@@ -137,6 +170,7 @@ export default function DataTable() {
         </table>
       </div>
 
+      {!preview && (
       <div className="dt-footer">
         <span className="dt-info">
           Showing {from.toLocaleString()} to {to.toLocaleString()} of{" "}
@@ -195,6 +229,7 @@ export default function DataTable() {
           </button>
         </div>
       </div>
+      )}
     </div>
   );
 }

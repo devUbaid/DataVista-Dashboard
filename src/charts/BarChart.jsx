@@ -13,6 +13,7 @@ export default function BarChart({
   horizontal = false,
   color = "#7367f0",
   theme,
+  onSelect,
 }) {
   const { grid, text } = axisColors();
   const labels = rows.map((r) => r.name);
@@ -39,6 +40,12 @@ export default function BarChart({
     indexAxis: horizontal ? "y" : "x",
     responsive: true,
     maintainAspectRatio: false,
+    onClick: (_evt, elements) => {
+      if (onSelect && elements.length) onSelect(labels[elements[0].index]);
+    },
+    onHover: (evt, elements) => {
+      if (evt.native) evt.native.target.style.cursor = elements.length ? "pointer" : "default";
+    },
     plugins: {
       legend: { display: false },
       tooltip: {

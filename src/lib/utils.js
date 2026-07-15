@@ -1,4 +1,49 @@
-import { MULTI_KEYS, METRIC_BOUNDS } from "@/lib/constants";
+import {
+  MULTI_KEYS,
+  METRIC_BOUNDS,
+  METRICS,
+  CATEGORICAL,
+  FILTER_LABELS,
+} from "@/lib/constants";
+
+/** Capitalize the first letter. */
+export const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** Check if a metric range is active. */
+export function isRangeActive(filters, m) {
+  const [lo, hi] = filters[m] || METRIC_BOUNDS[m];
+  const [bLo, bHi] = METRIC_BOUNDS[m];
+  return lo > bLo || hi < bHi;
+}
+
+/** Build a list of active filter chips. */
+export function buildFilterChips(filters, { includeSearch = false } = {}) {
+  const chips = [];
+  CATEGORICAL.forEach(({ key }) => {
+    (filters[key] || []).forEach((v) =>
+      chips.push({ key, label: FILTER_LABELS[key] || key, value: v })
+    );
+  });
+  METRICS.forEach((m) => {
+    if (isRangeActive(filters, m)) {
+      const [lo, hi] = filters[m];
+      chips.push({ key: m, label: cap(m), value: `${lo}–${hi}`, isRange: true });
+    }
+  });
+  if (includeSearch && filters.q) {
+    chips.push({ key: "q", label: "Search", value: filters.q });
+  }
+  return chips;
+}
+export function removeFilterChip(filters, chip, set) {
+  if (chip.key === "q") set("q", "");
+  else if (chip.isRange) set(chip.key, [...METRIC_BOUNDS[chip.key]]);
+  else
+    set(
+      chip.key,
+      (filters[chip.key] || []).filter((v) => String(v) !== String(chip.value))
+    );
+}
 
 /** Fresh default filter state. */
 export function initialFilters() {
@@ -44,6 +89,39 @@ export function buildParams(filters = {}, extra = {}) {
     if (v !== undefined && v !== null) params.append(k, v);
   }
   return params;
+}
+export function filtersToSearchParams(filters = {}) {
+  const p = new URLSearchParams();
+  MULTI_KEYS.forEach((k) => (filters[k] || []).forEach((v) => p.append(k, v)));
+  for (const m of ["intensity", "likelihood", "relevance"]) {
+    const [lo, hi] = filters[m] || METRIC_BOUNDS[m];
+    const [bLo, bHi] = METRIC_BOUNDS[m];
+    if (lo > bLo || hi < bHi) {
+      p.set(`${m}_min`, lo);
+      p.set(`${m}_max`, hi);
+    }
+  }
+  if (filters.q) p.set("q", filters.q);
+  return p;
+}
+
+export function searchParamsToFilters(sp) {
+  const f = initialFilters();
+  MULTI_KEYS.forEach((k) => {
+    const vals = sp.getAll(k);
+    if (vals.length) f[k] = vals;
+  });
+  for (const m of ["intensity", "likelihood", "relevance"]) {
+    const lo = sp.get(`${m}_min`);
+    const hi = sp.get(`${m}_max`);
+    if (lo != null || hi != null) {
+      const [bLo, bHi] = METRIC_BOUNDS[m];
+      f[m] = [lo != null ? Number(lo) : bLo, hi != null ? Number(hi) : bHi];
+    }
+  }
+  const q = sp.get("q");
+  if (q) f.q = q;
+  return f;
 }
 
 /** Count how many filters are actively narrowing the data. */
