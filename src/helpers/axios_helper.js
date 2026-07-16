@@ -1,7 +1,10 @@
 import axios from "axios";
 
 // API base URL
-export const baseUrl = import.meta.env.VITE_API_URL || "/api";
+export const baseUrl =
+  import.meta.env.MODE === "development"
+    ? "/api"
+    : "https://datavista-backend-08cn.onrender.com/api";
 
 axios.defaults.baseURL = baseUrl;
 axios.defaults.headers.post["Content-Type"] = "application/json";

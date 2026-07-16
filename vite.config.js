@@ -25,8 +25,10 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
+      // Dev only: proxy /api to the deployed backend. Change the target to
+      // http://localhost:5000 if you run the backend locally.
       "/api": {
-        target: "http://localhost:5000",
+        target: "https://datavista-backend-08cn.onrender.com",
         changeOrigin: true,
       },
     },
